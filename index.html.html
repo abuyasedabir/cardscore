@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0D0D0F;--bg2:#17171A;--bg3:#1E1E23;--bg4:#26262D;
+  --border:#ffffff14;--border2:#ffffff22;
+  --text:#F0EFE9;--text2:#9998A3;--text3:#5C5B66;
+  --gold:#C9A84C;--gold2:#E8C96A;--goldBg:#C9A84C18;
+  --green:#3DBB7B;--greenBg:#3DBB7B18;
+  --red:#E85252;--redBg:#E8525218;
+  --blue:#5B9CF5;--blueBg:#5B9CF518;
+  --purple:#9B7DE8;--purpleBg:#9B7DE818;
+  --r:12px;--r2:8px;--r3:20px;
+  font-family:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+
+.screen{display:none;padding:16px;min-height:100vh;max-width:480px;margin:0 auto}
+.screen.active{display:block}
+
+/* TOP NAV */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 0 20px}
+.topbar .logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;letter-spacing:-.5px}
+.topbar .logo span{color:var(--gold)}
+.icon-btn{background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--r2);width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:18px;transition:.15s}
+.icon-btn:hover{background:var(--bg4);color:var(--text)}
+
+/* SETUP SCREEN */
+.setup-hero{text-align:center;padding:24px 0 32px}
+.setup-hero h1{font-size:28px;font-weight:800;line-height:1.15;margin-bottom:8px}
+.setup-hero p{color:var(--text2);font-size:14px}
+.gold-accent{color:var(--gold)}
+
+.card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card-label{font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+
+.player-count-row{display:flex;gap:8px}
+.pcount-btn{flex:1;padding:12px;border:1.5px solid var(--border2);border-radius:var(--r2);background:transparent;color:var(--text2);font-size:16px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;transition:.15s;text-align:center}
+.pcount-btn.sel{border-color:var(--gold);background:var(--goldBg);color:var(--gold)}
+
+.player-input-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.player-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-family:'Syne',sans-serif;flex-shrink:0}
+.pa0{background:#C9A84C22;color:var(--gold)}
+.pa1{background:#5B9CF522;color:var(--blue)}
+.pa2{background:#3DBB7B22;color:var(--green)}
+.pa3{background:#9B7DE822;color:var(--purple)}
+.player-input{flex:1;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-size:15px;font-family:'DM Sans',sans-serif;outline:none;transition:.15s}
+.player-input:focus{border-color:var(--gold);background:var(--bg4)}
+
+.btn-primary{width:100%;padding:15px;background:var(--gold);border:none;border-radius:var(--r);color:#0D0D0F;font-size:16px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:.15s;letter-spacing:-.2px}
+.btn-primary:hover{background:var(--gold2)}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+
+/* MAIN GAME */
+.round-badge{display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--r3);padding:6px 12px;font-size:13px;color:var(--text2);margin-bottom:16px}
+.round-badge strong{color:var(--text);font-weight:600}
+
+.scores-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.score-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r);padding:12px 14px;position:relative;overflow:hidden}
+.score-card.rank1{border-color:var(--gold);background:var(--goldBg)}
+.score-card.rank1::before{content:'#1';position:absolute;top:8px;right:10px;font-size:10px;font-weight:700;font-family:'Syne',sans-serif;color:var(--gold);opacity:.7}
+.sc-name{font-size:12px;color:var(--text2);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-pts{font-size:22px;font-weight:700;font-family:'Syne',sans-serif}
+.sc-pos{color:var(--green)}
+.sc-neg{color:var(--red)}
+.sc-zero{color:var(--text2)}
+
+.tab-row{display:flex;gap:4px;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r2);padding:4px;margin-bottom:16px}
+.tab-btn{flex:1;padding:8px;border:none;border-radius:6px;background:transparent;color:var(--text2);font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;transition:.15s}
+.tab-btn.active{background:var(--bg4);color:var(--text)}
+
+/* ROUND ENTRY */
+.section-title{font-size:13px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;margin-top:4px}
+
+.caller-grid{display:flex;flex-direction:column;gap:8px}
+.caller-opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--border2);border-radius:var(--r2);cursor:pointer;transition:.15s;background:transparent}
+.caller-opt:hover{background:var(--bg3)}
+.caller-opt.sel{border-color:var(--gold);background:var(--goldBg)}
+.caller-opt .pav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:'Syne',sans-serif}
+.caller-name{font-size:15px;font-weight:500}
+.caller-tag{font-size:11px;color:var(--gold);font-weight:600;margin-left:auto;background:var(--goldBg);padding:3px 8px;border-radius:20px}
+
+.toggle-row{display:flex;flex-direction:column;gap:6px}
+.toggle-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:1.5px solid var(--border2);border-radius:var(--r2);cursor:pointer;transition:.15s}
+.toggle-item.disabled{opacity:.35;pointer-events:none}
+.toggle-item.on{border-color:var(--blue);background:var(--blueBg)}
+.toggle-item.redouble-on{border-color:var(--purple);background:var(--purpleBg)}
+.ti-name{font-size:14px;font-weight:500}
+.ti-badge{display:flex;gap:6px;align-items:center}
+.badge{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;font-family:'Syne',sans-serif}
+.badge-blue{background:var(--blueBg);color:var(--blue)}
+.badge-purple{background:var(--purpleBg);color:var(--purple)}
+.badge-gold{background:var(--goldBg);color:var(--gold)}
+.toggle-switch{width:36px;height:20px;border-radius:10px;position:relative;transition:.2s;flex-shrink:0}
+.toggle-switch.off{background:var(--bg4)}
+.toggle-switch.on{background:var(--blue)}
+.toggle-switch.rd{background:var(--purple)}
+.toggle-switch::after{content:'';position:absolute;width:14px;height:14px;background:white;border-radius:50%;top:3px;left:3px;transition:.2s}
+.toggle-switch.on::after,.toggle-switch.rd::after{left:19px}
+
+.result-row{display:flex;gap:8px;margin-top:2px}
+.result-btn{flex:1;padding:14px;border:1.5px solid var(--border2);border-radius:var(--r2);background:transparent;color:var(--text2);font-size:14px;font-weight:600;font-family:'Syne',sans-serif;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.result-btn:hover{background:var(--bg3)}
+.result-btn.win{border-color:var(--green);background:var(--greenBg);color:var(--green)}
+.result-btn.lose{border-color:var(--red);background:var(--redBg);color:var(--red)}
+
+.preview-box{background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--r2);padding:12px;margin:12px 0}
+.preview-title{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.preview-rows{display:flex;flex-direction:column;gap:4px}
+.pr-row{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.pr-name{color:var(--text2)}
+.pr-pts{font-weight:600;font-family:'Syne',sans-serif}
+
+/* HISTORY */
+.history-list{display:flex;flex-direction:column;gap:10px}
+.hist-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r);padding:14px}
+.hist-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.hist-round{font-size:12px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.hist-result{font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px}
+.hist-win{background:var(--greenBg);color:var(--green)}
+.hist-lose{background:var(--redBg);color:var(--red)}
+.hist-caller{font-size:13px;color:var(--text2);margin-bottom:8px}
+.hist-caller strong{color:var(--text);font-weight:600}
+.hist-scores{display:flex;flex-direction:column;gap:3px}
+.hs-row{display:flex;justify-content:space-between;font-size:13px}
+.hs-name{color:var(--text2)}
+.hs-delta{font-weight:600;font-family:'Syne',sans-serif}
+.hist-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hist-tag{font-size:11px;padding:3px 8px;border-radius:20px;font-weight:600}
+
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-state i{font-size:40px;display:block;margin-bottom:12px;opacity:.4}
+.empty-state p{font-size:14px}
+
+/* FINAL SCREEN */
+.final-trophy{text-align:center;padding:32px 0 24px}
+.trophy-icon{font-size:56px;color:var(--gold);display:block;margin-bottom:12px}
+.final-title{font-size:26px;font-weight:800;margin-bottom:6px}
+.final-sub{color:var(--text2);font-size:14px;margin-bottom:24px}
+.podium-list{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.podium-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r);border:0.5px solid var(--border)}
+.podium-item.p1{border-color:var(--gold);background:var(--goldBg)}
+.podium-item.p2{border-color:var(--border2)}
+.podium-item.p3{border-color:var(--border2)}
+.podium-rank{font-size:18px;font-weight:800;font-family:'Syne',sans-serif;width:30px;text-align:center}
+.podium-rank.r1{color:var(--gold)}
+.podium-rank.r2{color:var(--text2)}
+.podium-rank.r3{color:var(--text3)}
+.podium-name{flex:1;font-size:16px;font-weight:600}
+.podium-pts{font-size:20px;font-weight:700;font-family:'Syne',sans-serif}
+.btn-secondary{width:100%;padding:14px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--r);color:var(--text);font-size:15px;font-weight:600;font-family:'Syne',sans-serif;cursor:pointer;transition:.15s;margin-top:8px}
+.btn-secondary:hover{background:var(--bg4)}
+
+.info-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:6px 0;border-bottom:0.5px solid var(--border)}
+.info-row:last-child{border-bottom:none}
+.info-key{color:var(--text2)}
+.info-val{font-weight:600;font-family:'Syne',sans-serif}
+
+.divider{height:0.5px;background:var(--border);margin:14px 0}
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div class="screen active" id="setup-screen">
+  <div class="topbar">
+    <div class="logo">CARD<span>SCORE</span></div>
+  </div>
+  <div class="setup-hero">
+    <h1>Track your<br><span class="gold-accent">card game</span></h1>
+    <p>Double · Redouble · 10 rounds</p>
+  </div>
+
+  <div class="card" id="saved-game-card" style="display:none;border-color:var(--gold)">
+    <div class="card-label">Saved game found</div>
+    <div id="saved-info" style="font-size:14px;color:var(--text2);margin-bottom:12px"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-primary" style="flex:1" onclick="resumeGame()">Resume</button>
+      <button class="btn-secondary" style="flex:1;margin-top:0;padding:14px" onclick="clearSaved()">New game</button>
+    </div>
+  </div>
+
+  <div id="new-game-form">
+    <div class="card">
+      <div class="card-label">Number of players</div>
+      <div class="player-count-row">
+        <button class="pcount-btn" onclick="setCount(3)">3 Players</button>
+        <button class="pcount-btn sel" onclick="setCount(4)">4 Players</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Player names</div>
+      <div id="player-inputs"></div>
+    </div>
+
+    <button class="btn-primary" onclick="startGame()" style="margin-top:4px">Start Game →</button>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div class="screen" id="game-screen">
+  <div class="topbar">
+    <div class="logo">CARD<span>SCORE</span></div>
+    <div style="display:flex;gap:6px">
+      <div class="icon-btn" onclick="showTab('history')" id="hist-tab-btn" title="History"><i class="ti ti-history"></i></div>
+      <div class="icon-btn" onclick="newGame()" title="New game"><i class="ti ti-refresh"></i></div>
+    </div>
+  </div>
+
+  <div id="round-info" class="round-badge">
+    <i class="ti ti-cards" style="font-size:14px"></i>
+    Round <strong id="round-num">1</strong> of 10
+  </div>
+
+  <div id="scores-display" class="scores-row"></div>
+
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="showTab('round')" id="tab-round">Enter Round</button>
+    <button class="tab-btn" onclick="showTab('history')" id="tab-history">History</button>
+  </div>
+
+  <!-- ROUND ENTRY TAB -->
+  <div id="tab-round-content">
+    <div class="section-title">Select Caller</div>
+    <div class="caller-grid" id="caller-grid"></div>
+
+    <div style="height:14px"></div>
+    <div class="section-title">Doubles <span style="font-size:11px;color:var(--text3);text-transform:none;font-weight:400;letter-spacing:0">(non-caller players only)</span></div>
+    <div class="toggle-row" id="doubles-list"></div>
+
+    <div style="height:14px"></div>
+    <div class="section-title">Redoubles <span style="font-size:11px;color:var(--text3);text-transform:none;font-weight:400;letter-spacing:0">(caller vs doubled player)</span></div>
+    <div class="toggle-row" id="redoubles-list"></div>
+
+    <div style="height:14px"></div>
+    <div class="section-title">Round Result</div>
+    <div class="result-row">
+      <button class="result-btn" id="btn-win" onclick="setResult('win')"><i class="ti ti-trophy"></i> Caller Won</button>
+      <button class="result-btn" id="btn-lose" onclick="setResult('lose')"><i class="ti ti-arrow-down"></i> Caller Lost</button>
+    </div>
+
+    <div class="preview-box" id="preview-box" style="display:none">
+      <div class="preview-title">Score Preview</div>
+      <div class="preview-rows" id="preview-rows"></div>
+    </div>
+
+    <div style="height:14px"></div>
+    <button class="btn-primary" id="submit-round-btn" onclick="submitRound()" disabled>Confirm Round</button>
+    <div style="height:24px"></div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div id="tab-history-content" style="display:none">
+    <div id="history-list-el" class="history-list"></div>
+    <div style="height:24px"></div>
+  </div>
+</div>
+
+<!-- FINAL SCREEN -->
+<div class="screen" id="final-screen">
+  <div class="topbar">
+    <div class="logo">CARD<span>SCORE</span></div>
+  </div>
+  <div class="final-trophy">
+    <i class="ti ti-trophy trophy-icon"></i>
+    <h1 class="final-title">Game Over!</h1>
+    <p class="final-sub">10 rounds complete · Final results</p>
+  </div>
+  <div class="podium-list" id="podium-list"></div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-label">Game Summary</div>
+    <div id="game-summary"></div>
+  </div>
+  <button class="btn-primary" onclick="newGame()">Play Again</button>
+  <button class="btn-secondary" onclick="viewFinalHistory()">View Full History</button>
+  <div style="height:24px"></div>
+</div>
+
+<script>
+const COLORS=['pa0','pa1','pa2','pa3'];
+const COLOR_VALS=['var(--gold)','var(--blue)','var(--green)','var(--purple)'];
+const TOTAL_ROUNDS=10;
+
+let state={
+  players:[],
+  scores:[],
+  rounds:[],
+  currentRound:1,
+  playerCount:4,
+  started:false
+};
+
+let roundState={
+  caller:null,
+  doubles:[],
+  redoubles:[],
+  result:null
+};
+
+function save(){localStorage.setItem('cardscore_v2',JSON.stringify(state))}
+function load(){
+  try{
+    const d=localStorage.getItem('cardscore_v2');
+    if(d)return JSON.parse(d);
+  }catch(e){}
+  return null;
+}
+
+// INIT
+window.onload=function(){
+  const saved=load();
+  if(saved&&saved.started&&saved.currentRound<=TOTAL_ROUNDS){
+    const card=document.getElementById('saved-game-card');
+    const newForm=document.getElementById('new-game-form');
+    card.style.display='block';
+    newForm.style.display='none';
+    document.getElementById('saved-info').textContent=
+      `${saved.playerCount} players · Round ${saved.currentRound}/10 · ${saved.players.join(', ')}`;
+    state=saved;
+  }
+  setCount(4);
+  renderPlayerInputs();
+};
+
+function resumeGame(){
+  document.getElementById('setup-screen').classList.remove('active');
+  document.getElementById('game-screen').classList.add('active');
+  renderGame();
+}
+
+function clearSaved(){
+  localStorage.removeItem('cardscore_v2');
+  document.getElementById('saved-game-card').style.display='none';
+  document.getElementById('new-game-form').style.display='block';
+}
+
+let playerCount=4;
+function setCount(n){
+  playerCount=n;
+  document.querySelectorAll('.pcount-btn').forEach((b,i)=>{
+    b.classList.toggle('sel',i===(n-3));
+  });
+  renderPlayerInputs();
+}
+
+function renderPlayerInputs(){
+  const el=document.getElementById('player-inputs');
+  el.innerHTML='';
+  const defaults=['Alice','Bob','Charlie','David'];
+  for(let i=0;i<playerCount;i++){
+    el.innerHTML+=`<div class="player-input-row">
+      <div class="player-avatar ${COLORS[i]}">${String.fromCharCode(65+i)}</div>
+      <input class="player-input" id="pname${i}" type="text" placeholder="${defaults[i]}" value="${defaults[i]}">
+    </div>`;
+  }
+}
+
+function startGame(){
+  const names=[];
+  for(let i=0;i<playerCount;i++){
+    const v=document.getElementById('pname'+i).value.trim()||`Player ${i+1}`;
+    names.push(v);
+  }
+  state={
+    players:names,
+    scores:new Array(playerCount).fill(0),
+    rounds:[],
+    currentRound:1,
+    playerCount,
+    started:true
+  };
+  save();
+  document.getElementById('setup-screen').classList.remove('active');
+  document.getElementById('game-screen').classList.add('active');
+  renderGame();
+}
+
+function newGame(){
+  if(!confirm('Start a new game? Current game will be lost.'))return;
+  localStorage.removeItem('cardscore_v2');
+  location.reload();
+}
+
+function renderGame(){
+  resetRoundState();
+  document.getElementById('round-num').textContent=state.currentRound;
+  renderScores();
+  renderCallerGrid();
+  renderDoublesAndRedoubles();
+  renderHistory();
+  showTab('round');
+}
+
+function renderScores(){
+  const el=document.getElementById('scores-display');
+  const ranked=[...state.scores.map((s,i)=>({s,i}))].sort((a,b)=>b.s-a.s);
+  el.innerHTML='';
+  ranked.forEach((item,rank)=>{
+    const pts=item.s;
+    const cls=pts>0?'sc-pos':pts<0?'sc-neg':'sc-zero';
+    el.innerHTML+=`<div class="score-card ${rank===0?'rank1':''}">
+      <div class="sc-name">${state.players[item.i]}</div>
+      <div class="sc-pts ${cls}">${pts>0?'+':''}${pts}</div>
+    </div>`;
+  });
+}
+
+function renderCallerGrid(){
+  const el=document.getElementById('caller-grid');
+  el.innerHTML='';
+  state.players.forEach((name,i)=>{
+    el.innerHTML+=`<div class="caller-opt" id="caller-${i}" onclick="selectCaller(${i})">
+      <div class="pav ${COLORS[i]}">${name[0].toUpperCase()}</div>
+      <span class="caller-name">${name}</span>
+      ${roundState.caller===i?'<span class="caller-tag">Caller</span>':''}
+    </div>`;
+  });
+}
+
+function selectCaller(i){
+  roundState.caller=i;
+  roundState.doubles=roundState.doubles.filter(d=>d!==i);
+  roundState.redoubles=roundState.redoubles.filter(r=>r!==i);
+  renderCallerGrid();
+  renderDoublesAndRedoubles();
+  updatePreview();
+}
+
+function renderDoublesAndRedoubles(){
+  const dl=document.getElementById('doubles-list');
+  const rl=document.getElementById('redoubles-list');
+  dl.innerHTML='';
+  rl.innerHTML='';
+
+  state.players.forEach((name,i)=>{
+    if(i===roundState.caller)return;
+    const isDoubled=roundState.doubles.includes(i);
+    const isRedoubled=roundState.redoubles.includes(i);
+    
+    dl.innerHTML+=`<div class="toggle-item ${isDoubled?'on':''} ${roundState.caller===null?'disabled':''}" onclick="toggleDouble(${i})">
+      <div>
+        <div class="ti-name">${name}</div>
+        ${isDoubled?'<div style="font-size:11px;color:var(--blue);margin-top:2px">Stake: 2×</div>':''}
+      </div>
+      <div class="toggle-switch ${isDoubled?'on':'off'}"></div>
+    </div>`;
+
+    if(isDoubled){
+      rl.innerHTML+=`<div class="toggle-item ${isRedoubled?'redouble-on':''}" onclick="toggleRedouble(${i})">
+        <div>
+          <div class="ti-name">${name}</div>
+          ${isRedoubled?'<div style="font-size:11px;color:var(--purple);margin-top:2px">Stake: 4×</div>':''}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${isDoubled?'<span class="badge badge-blue">2×</span>':''}
+          ${isRedoubled?'<span class="badge badge-purple">4×</span>':''}
+          <div class="toggle-switch ${isRedoubled?'rd':'off'}"></div>
+        </div>
+      </div>`;
+    }
+  });
+
+  if(rl.innerHTML===''){
+    rl.innerHTML='<div style="font-size:13px;color:var(--text3);padding:8px 0">Add a Double first to enable Redouble</div>';
+  }
+}
+
+function toggleDouble(i){
+  if(roundState.caller===null)return;
+  const idx=roundState.doubles.indexOf(i);
+  if(idx>=0){
+    roundState.doubles.splice(idx,1);
+    roundState.redoubles=roundState.redoubles.filter(r=>r!==i);
+  } else {
+    roundState.doubles.push(i);
+  }
+  renderDoublesAndRedoubles();
+  updatePreview();
+}
+
+function toggleRedouble(i){
+  const idx=roundState.redoubles.indexOf(i);
+  if(idx>=0)roundState.redoubles.splice(idx,1);
+  else roundState.redoubles.push(i);
+  renderDoublesAndRedoubles();
+  updatePreview();
+}
+
+function setResult(r){
+  roundState.result=r;
+  document.getElementById('btn-win').className='result-btn'+(r==='win'?' win':'');
+  document.getElementById('btn-lose').className='result-btn'+(r==='lose'?' lose':'');
+  updatePreview();
+  checkSubmit();
+}
+
+function calcScores(caller,doubles,redoubles,result,players){
+  const deltas=new Array(players.length).fill(0);
+  const isWin=result==='win';
+  const mult=isWin?1:-1;
+
+  for(let i=0;i<players.length;i++){
+    if(i===caller)continue;
+    let stake=1;
+    if(doubles.includes(i)){
+      stake=redoubles.includes(i)?4:2;
+    }
+    deltas[caller]+=mult*stake;
+    deltas[i]-=mult*stake;
+  }
+  return deltas;
+}
+
+function updatePreview(){
+  const box=document.getElementById('preview-box');
+  const rows=document.getElementById('preview-rows');
+  if(roundState.caller===null||!roundState.result){
+    box.style.display='none';
+    return;
+  }
+  box.style.display='block';
+  const deltas=calcScores(roundState.caller,roundState.doubles,roundState.redoubles,roundState.result,state.players);
+  rows.innerHTML='';
+  deltas.forEach((d,i)=>{
+    const cls=d>0?'color:var(--green)':d<0?'color:var(--red)':'color:var(--text3)';
+    rows.innerHTML+=`<div class="pr-row">
+      <span class="pr-name">${state.players[i]}</span>
+      <span class="pr-pts" style="${cls}">${d>0?'+':''}${d}</span>
+    </div>`;
+  });
+  checkSubmit();
+}
+
+function checkSubmit(){
+  const btn=document.getElementById('submit-round-btn');
+  btn.disabled=!(roundState.caller!==null&&roundState.result!==null);
+}
+
+function submitRound(){
+  if(roundState.caller===null||!roundState.result)return;
+  const deltas=calcScores(roundState.caller,roundState.doubles,roundState.redoubles,roundState.result,state.players);
+  
+  const prevScores=[...state.scores];
+  deltas.forEach((d,i)=>state.scores[i]+=d);
+
+  state.rounds.push({
+    round:state.currentRound,
+    caller:roundState.caller,
+    doubles:[...roundState.doubles],
+    redoubles:[...roundState.redoubles],
+    result:roundState.result,
+    deltas,
+    scoresAfter:[...state.scores]
+  });
+
+  state.currentRound++;
+  save();
+
+  if(state.currentRound>TOTAL_ROUNDS){
+    showFinal();
+  } else {
+    renderGame();
+  }
+}
+
+function resetRoundState(){
+  roundState={caller:null,doubles:[],redoubles:[],result:null};
+  document.getElementById('btn-win').className='result-btn';
+  document.getElementById('btn-lose').className='result-btn';
+  document.getElementById('preview-box').style.display='none';
+  document.getElementById('submit-round-btn').disabled=true;
+}
+
+function renderHistory(){
+  const el=document.getElementById('history-list-el');
+  if(state.rounds.length===0){
+    el.innerHTML='<div class="empty-state"><i class="ti ti-clock-play"></i><p>No rounds played yet</p></div>';
+    return;
+  }
+  el.innerHTML='';
+  [...state.rounds].reverse().forEach(r=>{
+    const callerName=state.players[r.caller];
+    const tags=[];
+    r.doubles.forEach(d=>{
+      tags.push(`<span class="hist-tag" style="background:var(--blueBg);color:var(--blue)">2× ${state.players[d]}</span>`);
+    });
+    r.redoubles.forEach(rd=>{
+      tags.push(`<span class="hist-tag" style="background:var(--purpleBg);color:var(--purple)">4× ${state.players[rd]}</span>`);
+    });
+
+    el.innerHTML+=`<div class="hist-card">
+      <div class="hist-top">
+        <span class="hist-round">Round ${r.round}</span>
+        <span class="hist-result ${r.result==='win'?'hist-win':'hist-lose'}">${r.result==='win'?'Caller Won':'Caller Lost'}</span>
+      </div>
+      <div class="hist-caller">Caller: <strong>${callerName}</strong></div>
+      <div class="hist-scores">
+        ${r.deltas.map((d,i)=>`<div class="hs-row">
+          <span class="hs-name">${state.players[i]}</span>
+          <span class="hs-delta" style="${d>0?'color:var(--green)':d<0?'color:var(--red)':'color:var(--text3)'}">${d>0?'+':''}${d} → ${r.scoresAfter[i]}</span>
+        </div>`).join('')}
+      </div>
+      ${tags.length?`<div class="hist-tags">${tags.join('')}</div>`:''}
+    </div>`;
+  });
+}
+
+function showTab(t){
+  document.getElementById('tab-round-content').style.display=t==='round'?'block':'none';
+  document.getElementById('tab-history-content').style.display=t==='history'?'block':'none';
+  document.getElementById('tab-round').classList.toggle('active',t==='round');
+  document.getElementById('tab-history').classList.toggle('active',t==='history');
+  if(t==='history')renderHistory();
+}
+
+function showFinal(){
+  document.getElementById('game-screen').classList.remove('active');
+  document.getElementById('final-screen').classList.add('active');
+
+  const ranked=[...state.scores.map((s,i)=>({s,i}))].sort((a,b)=>b.s-a.s);
+  const podium=document.getElementById('podium-list');
+  const rankClasses=['p1','p2','p3',''];
+  const rankLabels=['🥇','🥈','🥉','4th'];
+  const rankCls=['r1','r2','r3',''];
+
+  podium.innerHTML='';
+  ranked.forEach((item,rank)=>{
+    const pts=item.s;
+    const cls=pts>0?'color:var(--green)':pts<0?'color:var(--red)':'color:var(--text2)';
+    podium.innerHTML+=`<div class="podium-item ${rankClasses[rank]||''}">
+      <span class="podium-rank ${rankCls[rank]||''}">${rankLabels[rank]||rank+1}</span>
+      <span class="podium-name">${state.players[item.i]}</span>
+      <span class="podium-pts" style="${cls}">${pts>0?'+':''}${pts}</span>
+    </div>`;
+  });
+
+  const winner=state.players[ranked[0].i];
+  const callerCounts=new Array(state.playerCount).fill(0);
+  let totalRounds=state.rounds.length;
+  let callerWins=0;
+  state.rounds.forEach(r=>{
+    callerCounts[r.caller]++;
+    if(r.result==='win')callerWins++;
+  });
+  const mostCalls=callerCounts.reduce((a,b,i,arr)=>b>arr[a]?i:a,0);
+
+  document.getElementById('game-summary').innerHTML=`
+    <div class="info-row"><span class="info-key">Winner</span><span class="info-val" style="color:var(--gold)">${winner}</span></div>
+    <div class="info-row"><span class="info-key">Rounds played</span><span class="info-val">${totalRounds}</span></div>
+    <div class="info-row"><span class="info-key">Caller wins</span><span class="info-val">${callerWins}/${totalRounds}</span></div>
+    <div class="info-row"><span class="info-key">Most calls</span><span class="info-val">${state.players[mostCalls]} (${callerCounts[mostCalls]}×)</span></div>
+    <div class="info-row"><span class="info-key">Highest score</span><span class="info-val" style="color:var(--green)">${ranked[0].s>0?'+':''}${ranked[0].s}</span></div>
+    <div class="info-row"><span class="info-key">Lowest score</span><span class="info-val" style="color:var(--red)">${ranked[ranked.length-1].s>0?'+':''}${ranked[ranked.length-1].s}</span></div>
+  `;
+}
+
+function viewFinalHistory(){
+  document.getElementById('final-screen').classList.remove('active');
+  document.getElementById('game-screen').classList.add('active');
+  renderHistory();
+  showTab('history');
+}
+</script>
+</body>
+</html>
